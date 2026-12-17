@@ -102,9 +102,16 @@ dialog .row{justify-content:end;margin-top:20px}
  <section id="finish">
   <h2>下载这封信</h2>
   <p class="sub"><span id="offline">只把下载的 <b>index.html</b> 传到 GitHub，编辑器留在自己电脑上。想继续写时，用「打开旧信」选回下载的文件。</span><span hidden id="online">在上方保存草稿，或在这里更新前台。下载的单文件适合备份或上传 GitHub Pages，不包含管理后台。</span></p>
-  <label>开信口令<span>选填，建议随机 16 位以上</span><input type="password" id="password" autocomplete="new-password" placeholder="留空即公开信件内容"></label>
-  <label id="confirmRow" hidden>再输入一次口令<input type="password" id="confirm" autocomplete="new-password"></label>
+  <label>开信口令<span>选填，任意位数的数字</span><input type="password" id="password" inputmode="numeric" autocomplete="new-password" placeholder="留空即公开信件内容"></label>
+  <label id="confirmRow" hidden>再输入一次口令<input type="password" id="confirm" inputmode="numeric" autocomplete="new-password"></label>
   <p class="notice" id="privacy">未加密。发布后，任何人都能查看文字和照片。请先确认她也愿意公开这些内容。</p>
+  <div id="githubPublishPanel" hidden>
+   <label>GitHub 发布凭据<input id="githubToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴这个仓库的 GitHub 令牌"></label>
+   <p class="sub">首次 <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">在 GitHub 创建细粒度令牌</a>。仅选择 <b>gkaoe/evening-letter</b>，把 <b>Contents</b> 设为 <b>Read and write</b>。令牌只用于当前页面，刷新后需要重新输入。</p>
+   <div class="btns"><button type="button" class="primary" id="githubPublish">发布到 GitHub 前台</button><button type="button" id="clearGitHubToken">清除令牌</button></div>
+   <p role="status" id="githubStatus"></p>
+   <div class="btns" id="githubResult" hidden><a target="_blank" rel="noopener" href="/evening-letter/">打开收信页</a><a target="_blank" rel="noopener" id="githubCommit" href="https://github.com/gkaoe/evening-letter/actions">查看提交</a><a target="_blank" rel="noopener" href="https://github.com/gkaoe/evening-letter/actions">查看部署</a></div>
+  </div>
   <button type="button" hidden class="primary" style="width:100%;margin-top:18px" id="publish">更新前台信件</button><button class="primary" id="download" type="button">下载 index.html</button>
   <small role="status" id="outcome"></small>
  </section>
@@ -219,8 +226,8 @@ function privacy(){
  const pw=val('password');
  $('confirmRow').hidden=!pw;if(!pw)$('confirm').value='';
  $('privacy').classList.toggle('protected',!!pw);
- $('privacy').textContent=pw?'口令至少 12 个字符，强烈建议使用 16 位以上随机口令。请单独发给她，自己也要保管好，丢失无法找回。预览中直接展示明文。':notice;
- $('password').setCustomValidity(pw&&Array.from(pw.trim()).length<12?'请设置至少 12 个字符的口令。':'');
+ $('privacy').textContent=pw?'可以用任意位数的数字，前导零也算一位。短口令容易被猜到，私密内容请使用较长的随机数字。预览显示明文。':notice;
+ $('password').setCustomValidity(pw&&!/^[0-9]+$/.test(pw)?'开信口令只能使用数字 0 到 9。':'');
  $('confirm').setCustomValidity(pw!==val('confirm')?'两次口令不一致。':'')
 }
 $('edit').onsubmit=e=>e.preventDefault();
@@ -339,8 +346,53 @@ $('following').onclick=()=>show(Math.min(nums.length+1,current+1));
 $('ending').onclick=()=>show(nums.length+1);
 fill(sample);privacy();
 if(githubEditor){
- $('intro').textContent='这里可以直接写信、预览和下载。编辑内容在浏览器里处理。';
- $('offline').innerHTML='下载后，<a href="https://github.com/gkaoe/evening-letter/upload/main/docs" target="_blank" rel="noopener">登录 GitHub 上传到 docs</a>，覆盖同名 index.html。Pages 部署完成后，朋友仍可用原来的链接。';
+ $('intro').textContent='写信、预览，再发布到朋友正在使用的 GitHub Pages 网址。';
+ $('offline').textContent='点“发布到 GitHub 前台”更新收信页。也可以下载一份备份。';
+ $('githubPublishPanel').hidden=false;
+ const repository='gkaoe/evening-letter';
+ const endpoint='https://api.github.com/repos/'+repository+'/contents/docs/index.html';
+ const publishButton=$('githubPublish');
+ const status=s=>$('githubStatus').textContent=s;
+ $('clearGitHubToken').onclick=()=>{$('githubToken').value='';$('githubToken').focus()};
+ publishButton.onclick=async()=>{
+  if(waiting)return;
+  privacy();
+  if(!$('edit').reportValidity())return;
+  const token=val('githubToken').trim();
+  if(!token){status('请先填写这个仓库的 GitHub 发布凭据。');$('githubToken').focus();return}
+  const pass=val('password');
+  if(!confirm('用当前信件更新 GitHub 收信页？'+(pass?'会发布加密后的信件。':'这封信没有口令，任何人都可以查看内容。')))return;
+  const data=complete(read());
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'};
+  lock(1);
+  publishButton.disabled=$('clearGitHubToken').disabled=true;
+  $('githubResult').hidden=true;
+  status('正在准备并上传信件…');
+  try{
+   const encoded=new TextEncoder().encode(renderSite(pass?await seal(data,pass):data,0));
+   if(encoded.byteLength>25*1024*1024)throw Error('文件超过 25 MiB，请减少照片再试。');
+   const previous=await fetch(endpoint+'?ref=main',{headers,cache:'no-store',referrerPolicy:'no-referrer'});
+   if(!previous.ok)throw Error('无法读取当前发布文件。请检查令牌是否有效，且对这个仓库有 Contents 读写权限。');
+   const {sha}=await previous.json();
+   if(!/^[a-f0-9]{40}$/.test(sha))throw Error('未取得当前发布文件版本，请稍后再试。');
+   const response=await fetch(endpoint,{
+    method:'PUT',referrerPolicy:'no-referrer',
+    headers:{...headers,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({message:'Update Evening Letter',branch:'main',sha,content:binary64(encoded)})
+   });
+   if(response.status===409)throw Error('仓库文件在发布时被其他操作更新了，请核对后再试。');
+   if(!response.ok)throw Error('GitHub 拒绝发布（HTTP '+response.status+'）。请检查写入权限和分支规则。');
+   const result=await response.json();
+   $('githubCommit').href='https://github.com/'+repository+'/commit/'+encodeURIComponent(result.commit.sha);
+   $('githubResult').hidden=false;
+   status('信件已提交到 GitHub。等 Pages 部署成功后，原收信网址会显示新版。');
+  }catch(e){
+   status(e instanceof TypeError?'连不上 GitHub API。可下载 index.html 作为备份，稍后再发布。':e.message)
+  }finally{
+   lock(-1);
+   publishButton.disabled=$('clearGitHubToken').disabled=false;
+  }
+ };
 }
 if(online){
  $('cloud').hidden=$('publish').hidden=$('online').hidden=false;$('offline').hidden=true;
