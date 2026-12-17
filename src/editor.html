@@ -297,7 +297,8 @@ $('importNow').onclick=async()=>{
 };
 const today=new Date();
 $('since').max=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-const online=location.pathname==='/admin'&&location.protocol.startsWith('http');
+const online=location.pathname.replace(/\/+$/,'')==='/admin'&&location.protocol.startsWith('http');
+const githubEditor=location.hostname==='gkaoe.github.io'&&location.pathname.startsWith('/evening-letter/');
 const emptyPage=()=>({title:'',body:'',photo:'',alt:''});
 for(let i=0;i<6;i++){
  const label=document.createElement('label');label.textContent='第 '+(i+1)+' 颗星 · 标题｜悄悄话';
@@ -337,15 +338,20 @@ $('where').onclick=()=>show(1);
 $('following').onclick=()=>show(Math.min(nums.length+1,current+1));
 $('ending').onclick=()=>show(nums.length+1);
 fill(sample);privacy();
+if(githubEditor){
+ $('intro').textContent='这里可以直接写信、预览和下载。编辑内容在浏览器里处理。';
+ $('offline').innerHTML='下载后，<a href="https://github.com/gkaoe/evening-letter/upload/main/docs" target="_blank" rel="noopener">登录 GitHub 上传到 docs</a>，覆盖同名 index.html。Pages 部署完成后，朋友仍可用原来的链接。';
+}
 if(online){
  $('cloud').hidden=$('publish').hidden=$('online').hidden=false;$('offline').hidden=true;
+ $('online').innerHTML='此处发布到 <a href="/" target="_blank" rel="noopener">ChatGPT Sites 原站</a>。要更新 GitHub Pages，请下载并将文件上传到 GitHub 仓库的 docs 目录。';
  const status=s=>{$('state').textContent=s;$('outcome').textContent=s};
  async function remote(key,publish=false,load=false){
  if(waiting)return;privacy();
  if(!load){
  if(publish&&!$('edit').reportValidity())return;
  if(!$('password').reportValidity()||!$('confirm').reportValidity())return;
- if(publish&&!confirm('用当前信件替换前台？'+(val('password')?'这次会加密。':'未加密，所有能访问网站的人都能阅读。')))return;
+ if(publish&&!confirm('发布到 ChatGPT Sites 原站？'+(val('password')?'使用口令开信后才能看到更新。':'所有能访问原站的人都能阅读。')))return;
  if(!publish&&!confirm('保存本次内容，替换云端草稿？'))return
  }else if(!confirm('读取后将替换当前表单。未保存的改动会丢失，继续吗？'))return;
  lock(1);status('正在处理…');
@@ -364,7 +370,13 @@ if(online){
  old={...d,partial:key==="draft"};$('importRow').hidden=false;$('importError').hidden=true;$('openDlg').showModal();$('importPass').focus();status('请使用这封信的开信口令。');return
  }
  reset(d);status('已载入'+(key==='draft'?'草稿':'前台信件')+'。')
- }else status(publish?'已更新前台。刷新原网址即可试读。':'草稿已保存。下次点“读草稿”继续写。')
+ }else if(publish){
+ const published=await fetch('/manage/live',{cache:'no-store'});
+ if(!published.ok)throw Error('服务器收到发布请求，但读取线上版本失败。请通过上方的原站链接核对。');
+ const live=await published.json();
+ if(JSON.stringify(live)!==options.body)throw Error('目前读到的线上版本与本次提交不同，请检查是否在其他设备同时发布。');
+ status('已发布并核对 ChatGPT Sites 的线上版本。'+(live.locked?'请通过上方原站链接，输入本次设置的口令查看。加密封面使用通用称呼。':'请通过上方原站链接查看。'))
+ }else status('草稿已保存。下次点“读草稿”继续写。')
  }catch(e){error(e.message);status(e.message)}
  finally{lock(-1)}
  }
