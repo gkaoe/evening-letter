@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2254">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>晚风邮局 · 一封给你的信</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f28777' d='M16 29Q-4 14 3 6Q9 0 16 8Q23 0 29 6Q36 14 16 29'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<picture aria-hidden="true" id="sky"><source media="(max-aspect-ratio: 5/6)" srcset="data:image/webp;base64,MOONPHONE"><img src="data:image/webp;base64,MOONCOVER" alt=""></picture>
+<div id="lights" aria-hidden="true"></div>
+<header>
+<div class="brand"><svg width="42" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g transform="rotate(-12 25 17)"><rect x="10" y="6" width="30" height="22" rx="3"/><path d="m11 8 14 11L39 8m-28 18 10-10m18 10L29 16"/><path stroke="none" fill="#ffc6af" d="M25 22c-12-8-3-12 0-8 3-4 12 0 0 8Z"/></g>
+<path d="M2 16h4m-5 5h6m-3 5h4"/></svg>晚风邮局</div>
+<div class="tools">
+<button id="close" hidden>收起信纸</button>
+<button id="motion" aria-label="暂停星光" title="暂停星光">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path id="pauseIcon" d="M9 6v12M15 6v12"/><path id="playIcon" d="M8 5l10 7-10 7Z"/></svg></button>
+</div>
+</header>
+<main>
+<section id="front" class="scene">
+<div class="intro" id="greeting">
+<p class="for"><i>To.</i> <span id="to"></span></p>
+<h1 id="heading" tabindex="-1">今晚，月亮<br><span>有信给你</span></h1><p class="lead">六颗星，一张约会券，和我的一点私心。</p><div class="actions"><button class="cta" id="tour">点亮星空</button>
+<button id="open"><svg width="24" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3" width="23" height="16" rx="2.5"/><path d="m2 5 11 8L24 5"/><path fill="#cf695d" stroke="none" d="M13 16C3 9 11 6 13 10c2-4 10-1 0 6"/></svg>直接读信</button></div>
+</div>
+<button id="cat"><svg width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><circle cx="3" cy="9" r="2.2"/><circle cx="8" cy="4" r="2.4"/><circle cx="14" cy="4" r="2.4"/><circle cx="19" cy="9" r="2.2"/><path d="M4 17 Q11 2 18 17 Q19 22 11 19 Q3 22 4 17"/></svg>摸摸邮差</button><form class="intro unlock" id="unlock" hidden>
+<label for="pass">这是我们的小秘密</label>
+<input id="pass" type="password" required autocomplete="off" placeholder="输入开信口令">
+<p id="error" role="alert"></p>
+<div><button class="cta" type="submit" id="decrypt">打开信封</button><button id="cancel" type="button">返回</button></div>
+</form>
+</section>
+<section class="scene" id="reader" hidden>
+<article id="paper">
+<div id="stamp" aria-hidden="true"><img alt="" src="data:image/webp;base64,STAMP_IMG"><svg viewBox="0 0 98 60" stroke="currentColor" fill="none"><circle cx="68" cy="30" r="27"/><circle cx="68" cy="30" r="23"/><path d="M1 24C14 16 23 32 45 24M1 30C14 22 23 38 45 30M1 36C14 28 23 44 45 36"/><text x="68" y="27">晚风</text><text x="68" y="41">邮局</text></svg></div>
+<div class="meta" id="meta"></div>
+<h2 id="subject" tabindex="-1"></h2>
+<figure id="photoFrame" hidden><img alt="" id="photo"><figcaption id="caption"></figcaption></figure>
+<p id="bodyText"></p>
+<p id="signature"></p>
+<nav aria-label="翻信纸">
+<button id="prev">上一页</button><div id="dots"></div>
+<button id="next">下一页</button>
+</nav>
+</article>
+</section>
+<section class="scene" id="back" hidden>
+<div class="intro">
+<p id="days"></p>
+<h2 id="last" tabindex="-1"></h2>
+<p id="signed"></p>
+<p id="chosen"></p><button class="cta" id="spark">放一场心形烟花</button><div class="ending"><button id="repeat">去摘星</button><button id="again">再读一遍</button><button id="home">收好这封信</button></div>
+</div>
+</section>
+<section id="journey" class="scene" hidden>
+<div id="starScene">
+<div id="map">
+<svg viewBox="0 0 400 350" aria-hidden="true">
+<circle cx="200" cy="175" r="158" class="ring"/><ellipse class="ring" cx="200" cy="175" rx="196" ry="107" transform="rotate(-35 200 175)"/>
+<path class="guideLine" d="M200 100 C112 -12 15 73 57 166 Q75 221 200 305 Q325 221 343 166 C385 73 288 -12 200 100Z"/>
+<path id="heartLine" pathLength="6" d="M200 100 C112 -12 15 73 57 166 Q75 221 200 305 Q325 221 343 166 C385 73 288 -12 200 100Z"/>
+</svg>
+<div id="count" aria-live="polite">0 / 6</div>
+</div>
+<div id="starCopy">
+<p class="kicker">月光投递处　/　心事星图</p>
+<h2 id="starTitle" tabindex="-1">我偷偷藏了六句话</h2>
+<p id="secret" aria-live="polite">邮差小猫把信抖了一下，六句没好意思当面说的话，掉进了星星里。点一颗试试。</p>
+<div class="actions"><button class="cta" id="draw">去抽约会签</button><button id="skip">读信</button></div>
+</div>
+</div>
+<div id="fortune" hidden>
+<div class="ticket">
+<div class="ticketSky"><span>晚风邮局 · 双人约会券</span><span id="serial"></span></div>
+<div class="stub" aria-live="polite">
+<p id="pair"></p><h2 id="dateTitle" tabindex="-1"></h2><p id="plan"></p>
+</div>
+<div class="tear"><span id="valid">凭此券，兑换一次见面</span><span class="bars"></span></div>
+<button id="keep">盖章收下</button></div>
+<div class="actions"><button id="reroll">再抽一张</button><button class="cta" id="mail">拆开情书</button><button id="returnMap">回星图</button></div>
+</div>
+</section>
+<canvas id="fire" aria-hidden="true"></canvas>
+<div id="toast" role="status" hidden></div>
+</main>
+<noscript>请用支持 JavaScript 的浏览器打开这封信。</noscript>
+<script type="application/json" id="letter-data">__DATA__</script>
+<script>
+/*CRYPTO*/
+/*APP*/
+</script>
+</body>
+</html>

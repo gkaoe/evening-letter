@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>晚风邮局 · 写信室</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#162f52;--quiet:#526982;--line:#dce4ee;--accent:#ab4338;--paper:#fff;--head:72px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--blue);background:#f5f7fa}
+body,h1,h2,p{margin:0}
+button,input,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #c7d3e0;border-radius:10px}
+button,a{cursor:pointer;transition:background-color .15s}
+button,a.link{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:.9375rem;font-weight:500;padding:8px 16px;min-height:42px;text-decoration:none;white-space:nowrap}
+button:hover,a.link:hover{background:#e8eff7}
+button:disabled{opacity:.6;cursor:progress}
+.primary{color:white;background:var(--blue);border-color:transparent;border-radius:10px}
+.primary:hover{background:#284b78!important}
+button:focus-visible,input:focus,textarea:focus,a:focus-visible{outline:3px solid #7098ce;outline-offset:2px}
+header{z-index:5;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line)}
+.bar,main{width:min(1380px,100%);margin:auto;padding-inline:4vw}
+.bar,.row{display:flex;align-items:center;gap:12px}
+.bar{height:var(--head)}
+.brand{display:flex;gap:11px;align-items:center;margin-right:auto;font:600 1.28rem/1.1 "Songti SC",STSong,SimSun,serif;letter-spacing:.09em}
+.brand span{font:400 .875rem/1.2 sans-serif;letter-spacing:.06em;border-left:1px solid #c5d0de;padding-left:14px;margin-left:3px;color:var(--quiet)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,1.13fr);align-items:start;gap:clamp(24px,4vw,64px)}
+form{min-width:0;padding-block:32px 80px}
+h1{font:600 clamp(1.6rem,2.6vw,2.125rem)/1.55 "Songti SC",STSong,SimSun,serif;letter-spacing:.05em}
+h2{font-size:1.125rem;font-weight:600;letter-spacing:.03em}
+.sub,small{display:block;font-size:.875rem;font-weight:400;color:var(--quiet);line-height:1.72}
+h1+.sub,h2+.sub{margin-top:5px}
+section{background:white;border-radius:16px;border:1px solid var(--line);padding:clamp(18px,2vw,30px);margin-top:20px;scroll-margin-top:calc(var(--head) + 10px)}
+section h2 span{display:inline-block;margin-right:10px;font:italic 1.125rem Georgia,serif;color:var(--accent)}
+label{display:block;font-size:.9375rem;font-weight:500;margin-top:16px}
+label span{font-size:.8125rem;color:var(--quiet);font-weight:400;margin-left:8px}
+input,textarea{display:block;font-size:1rem;line-height:1.75;width:100%;min-width:0;padding:9px 12px;margin-top:6px;font-weight:400;scroll-margin-top:calc(var(--head) + 20px)}
+input[type=date]{min-height:48px;appearance:none}
+textarea{resize:vertical;min-height:90px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.image-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:15px}
+.image-row button{border-style:dashed;background:#f5f8fc;color:#36567b;font-size:.875rem}
+.image-row button:hover{background:#e7eef8}
+.image-row button.remove{background:none;color:var(--accent);border:none}
+.image-row img{width:68px;height:54px;object-fit:contain;background:#f3f5fa;border-radius:5px}
+.notice{margin-top:16px;background:#fff2ec;padding:11px 14px;color:#983b2c;border-radius:8px;font-size:.875rem}
+.notice.protected{background:#e9f2fc;color:#274f7b}
+#download{width:100%;min-height:52px;margin-top:18px;font-size:1rem}
+#outcome{margin-top:8px}
+#showcase{position:sticky;top:var(--head);display:flex;flex-direction:column;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));padding:20px 0 14px;gap:15px;min-width:0}
+.preview-bar{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;background:#e6ecf3;border-radius:10px;padding:3px;gap:2px}
+.tabs button,nav button{font-size:.875rem;border:none;background:none;padding:4px 12px;min-height:34px;color:var(--quiet);border-radius:8px}
+.tabs button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #2c4d7718}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+iframe{position:absolute;left:50%;top:50%;border:none;box-shadow:0 12px 42px #273f6326;background:#142957;border-radius:24px;transform-origin:center}
+nav{display:flex;justify-content:center;gap:4px}
+nav button{padding:6px 10px;min-height:40px;background:transparent}
+nav button:hover{background:#e3eaf2;color:var(--blue)}
+dialog{width:min(420px,92vw);color:inherit;padding:24px;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 100px #14295730}
+dialog::backdrop{background:#0c203b80}
+dialog .row{justify-content:end;margin-top:20px}
+#alert{position:fixed;z-index:6;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#813431;color:white;border-radius:10px;width:max-content;max-width:90%}
+#alert:empty,[hidden],#peek{display:none!important}
+@media(max-width:830px){
+ :root{--head:62px}
+ .bar{gap:6px}.bar button,.bar a.link{font-size:.875rem;padding-inline:10px;min-height:38px}
+ main{display:block;max-width:600px}
+ form{padding-top:20px}
+ #peek{display:inline-flex!important}
+ #showcase{display:none;padding:10px 12px}
+ body.peeking{overflow:hidden}
+ .peeking #showcase{display:flex;position:fixed;inset:var(--head) 0 0;background:#f5f7fa;z-index:4}
+ .peeking form{visibility:hidden}
+ nav{gap:0}nav button{padding-inline:8px}
+}
+@media(max-width:570px){.brand span{display:none}.brand{font-size:1.05rem;gap:6px}.brand svg{width:26px}.pair{gap:9px}}
+@media(max-width:395px){.brand svg{display:none}.bar button,.bar a.link{padding-inline:7px}.bar{padding-inline:10px}.brand{letter-spacing:0}}
+@media(max-width:340px){.bar a.link{display:none}}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btns button{font-size:.9rem;padding:7px 12px}#cloud{border-left:4px solid #c37761}#cloud p,#state{font-size:.9rem} #pages section h2{font-size:1.06rem}.empty{border-color:#bc664e}#state{color:#804120;white-space:pre-wrap}.starInput{min-height:76px}#publish{background:#923b3e}.btns button:disabled{cursor:default}section{scroll-margin-top:88px}</style>
+</head>
+<body>
+<header><div class="bar">
+ <div class="brand"><svg aria-hidden="true" width="33" height="30" viewBox="0 0 33 30" fill="none"><g stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="29" height="20" rx="4"/><path d="m3 8 13.5 10L30 8M3 24l10-9m17 9-10-9"/></g><path fill="#dc7866" stroke="#fff" stroke-width="1.3" d="M16.5 12c-4-5-11 1 0 9 11-8 4-14 0-9Z"/></svg>晚风邮局<span>写信室</span></div>
+ <input hidden type="file" id="file" accept=".html,text/html">
+ <button id="load">打开旧信</button><button id="peek" aria-pressed="false">预览</button><a class="link primary" id="jump" href="#finish">去导出</a>
+</div></header>
+<main>
+<form id="edit" autocomplete="off">
+ <h1>今天，想写给她的话</h1>
+ <p class="sub" id="intro">下面是样文。换成你们真实的小事，写完记得下载。内容在预览时留在本机，关闭页面不会自动保存。</p>
+ <div class="btns"><button type="button" id="blank">新写一封空白信</button><button type="button" id="example">查看示范信</button></div>
+ <section id="cloud" hidden><h2>我的云端信箱</h2><p>草稿仅自己可读。发布会替换原网址的信，站点访问范围保持不变。保存和发布分别操作，口令设置在下方。</p><div class="btns"><button type="button" id="getDraft">读草稿</button><button type="button" id="getLive">读已发布</button><button type="button" id="saveDraft">保存草稿</button></div><p id="state" role="status"></p></section><section>
+  <h2>收信人与落款</h2>
+  <div class="pair"><label>写给<input id="to" maxlength="12" required></label><label>落款<input id="from" maxlength="12" required></label></div>
+  <label>在一起的第一天<span>选填</span><input type="date" id="since" min="0001-01-01"></label>
+ </section>
+ <div id="pages"></div><div class="btns"><button type="button" id="add">＋ 再写一页</button></div><section><h2>藏进星星的六句话</h2><p class="sub">每颗星都能单独修改。留空的星星会使用下方灰字里的示范内容。</p><div id="secrets"></div></section><section><h2>双人约会券</h2><p class="sub">每行写一张，标题和玩法用「｜」隔开。可以自由增减，全部留空则使用示例。</p><label>约会签<textarea id="dates" rows="8" maxlength="16000"></textarea></label></section>
+ <section>
+  <h2>信的背面</h2>
+  <label>最后想对她说的一句话<span>最多 60 字</span><textarea id="final" maxlength="60" required rows="3"></textarea></label>
+ </section>
+ <section id="finish">
+  <h2>下载这封信</h2>
+  <p class="sub"><span id="offline">只把下载的 <b>index.html</b> 传到 GitHub，编辑器留在自己电脑上。想继续写时，用「打开旧信」选回下载的文件。</span><span hidden id="online">在上方保存草稿，或在这里更新前台。下载的单文件适合备份或上传 GitHub Pages，不包含管理后台。</span></p>
+  <label>开信口令<span>选填，建议随机 16 位以上</span><input type="password" id="password" autocomplete="new-password" placeholder="留空即公开信件内容"></label>
+  <label id="confirmRow" hidden>再输入一次口令<input type="password" id="confirm" autocomplete="new-password"></label>
+  <p class="notice" id="privacy">未加密。发布后，任何人都能查看文字和照片。请先确认她也愿意公开这些内容。</p>
+  <button type="button" hidden class="primary" style="width:100%;margin-top:18px" id="publish">更新前台信件</button><button class="primary" id="download" type="button">下载 index.html</button>
+  <small role="status" id="outcome"></small>
+ </section>
+</form>
+<aside id="showcase" aria-label="网页预览">
+ <div class="preview-bar"><h2>开信预览</h2><div class="tabs"><button id="phone" aria-pressed="true">手机</button><button id="wide" aria-pressed="false">宽屏</button></div></div>
+ <div id="stage"><iframe id="preview" title="写给她的信，明文交互预览" sandbox="allow-scripts"></iframe></div>
+ <nav aria-label="预览跳转"><button data-page="0">封面</button><button id="previous">上一页</button><button id="where">第 1 页</button><button id="following">下一页</button><button id="ending">结尾</button></nav>
+</aside>
+</main>
+<dialog id="openDlg" aria-labelledby="openTitle">
+ <h2 id="openTitle">打开旧信</h2>
+ <p class="sub">打开后会替换正在编辑的内容。如果想保留当前版本，请先取消并下载。</p>
+ <label id="importRow" hidden>这封信的开信口令<input type="password" id="importPass" autocomplete="off"></label>
+ <p role="alert" class="notice" id="importError" hidden></p>
+ <div class="row"><button id="cancel">取消</button><button id="importNow" class="primary">打开并替换</button></div>
+</dialog>
+<div id="alert" role="alert"></div>
+<script>/*BUILDER*/</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), nums=[], pics={}, val=id=>$(id).value;
+let timer,alertTimer,current=0,phone=true,waiting=0,old;
+function error(msg){clearTimeout(alertTimer);$('alert').textContent=msg;alertTimer=setTimeout(()=>$('alert').textContent='',6000)}
+function lock(delta){
+ waiting+=delta;
+ $('load').disabled=$('download').disabled=!!waiting;
+ $('download').textContent=waiting?'正在处理…':'下载 index.html'
+}
+function photo(n,src){
+ pics[n]=src;
+ for(const name of ['remove','altRow','pic'])$(name+n).hidden=!src;
+ $('choose'+n).textContent=src?'换照片':'＋ 添加照片';
+ if(src)$('pic'+n).src=src;
+ else{$('pic'+n).removeAttribute('src');$('alt'+n).value=''}
+}
+async function attach(n,file){
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ lock(1);
+ $('choose'+n).disabled=$('remove'+n).disabled=true;
+ try{
+  if(!/^image\/(jpeg|png|webp)$/i.test(file.type))throw Error();
+  const img=new Image();img.src=url;await img.decode();
+  const c=document.createElement('canvas'),s=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+  c.width=Math.max(1,Math.round(s*img.naturalWidth));c.height=Math.max(1,Math.round(s*img.naturalHeight));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  const result=c.toDataURL('image/jpeg',.84);
+  if(!result.startsWith('data:image/jpeg;base64,'))throw Error();
+  photo(n,result);$('alt'+n).value='';show(n)
+ }catch{error('无法读取照片，请换用 JPG、PNG 或 WebP。')}
+ finally{URL.revokeObjectURL(url);$('choose'+n).disabled=$('remove'+n).disabled=false;lock(-1)}
+}
+const hints=['写一件小事。那时候，她说了什么，你记住了什么？','写下你欣赏的她，也告诉她，累的时候可以怎样依靠你。','给她一个能兑现的约定。试着说清什么时候、一起做什么。'];
+function makePage(n){
+ nums.push(n);
+ const block=document.createElement('section');
+ block.innerHTML='<h2><span>'+n+'</span>'+(['我还记得','我眼里的你','我们的以后'][n-1]||'又想起一件事')+'</h2><p class="sub">'+(hints[n-1]||'写一个你们的暗号、一个绰号的来历，或下一次见面的约定。')+'</p>'+
+ '<label>标题<input id="title'+n+'" required maxlength="18"></label><label>正文<textarea required rows="7" id="body'+n+'"></textarea></label>'+
+ '<div class="image-row"><input hidden id="photo'+n+'" type="file" accept="image/jpeg,image/png,image/webp"><img hidden alt="照片预览" id="pic'+n+'"><button type="button" id="choose'+n+'"></button><button hidden class="remove" type="button" id="remove'+n+'">移除</button><small>选填，自动压缩</small></div>'+
+ '<label id="altRow'+n+'" hidden>照片描述<span>选填，显示在照片下方</span><input id="alt'+n+'" maxlength="120"></label>';
+  block.insertAdjacentHTML('beforeend','<div class="btns"><button type="button" id="up'+n+'">上移</button><button type="button" id="down'+n+'">下移</button><button type="button" id="del'+n+'">删除本页</button></div>');
+ $('pages').append(block);
+ $('body'+n).placeholder=hints[n-1]||'写下只有你们知道的那件事…';
+ $('title'+n).placeholder=sample.pages[n-1]?.title||'给这一页起个名字';
+ $('up'+n).onclick=()=>move(n,-1);$('down'+n).onclick=()=>move(n,1);$('del'+n).onclick=()=>move(n,0);
+ $('choose'+n).onclick=()=>$('photo'+n).click();
+ $('photo'+n).onchange=e=>{attach(n,e.target.files[0]);e.target.value=''};
+ $('remove'+n).onclick=()=>{photo(n,'');show(n)}
+}
+function fill(data){
+ nums.length=0;$('pages').replaceChildren();data.pages.forEach((p,i)=>makePage(i+1));
+ for(let i=0;i<6;i++)$('star'+i).value=data.stars?.[i]||''; $('dates').value=(data.dates||[]).join('\n');
+ for(const k of ['to','from','since','final'])$(k).value=data[k];
+ for(const n of nums){
+  const p=data.pages[n-1];
+  for(const k of ['title','body','alt'])$(k+n).value=p[k];
+  photo(n,p.photo)
+ }
+ document.querySelectorAll('#edit input,#edit textarea').forEach(el=>el.setCustomValidity(''));
+ show(0)
+}
+function read(){
+ return {stars:Array.from({length:6},(_,i)=>val('star'+i).trim()), dates:val('dates').split('\n').map(s=>s.trim()).filter(Boolean),to:val('to').trim(),from:val('from').trim(),since:val('since'),final:val('final').trim(),
+ pages:nums.map(n=>({title:val('title'+n).trim(),body:val('body'+n).trim(),photo:pics[n],alt:val('alt'+n).trim()}))}
+}
+function show(n,delay=0){
+ current=n;clearTimeout(timer);$('where').textContent=n===0?'封面':n>nums.length?'结尾':'第 '+n+' 页';
+ $('outcome').textContent='';
+ timer=setTimeout(()=>{$('preview').srcdoc=renderSite(complete(read()),current)},delay)
+}
+function size(){
+ const f=$('preview'),stage=$('stage'),w=phone?390:1280,h=phone?844:800;
+ const scale=Math.min(1,(stage.clientWidth-8)/w,(stage.clientHeight-8)/h);
+ f.width=w;f.height=h;f.style.transform='translate(-50%,-50%) scale('+Math.max(.01,scale)+')';
+ $('phone').setAttribute('aria-pressed',phone);
+ $('wide').setAttribute('aria-pressed',!phone)
+}
+new ResizeObserver(size).observe($('stage'));
+$('phone').onclick=()=>{phone=true;size()};
+$('wide').onclick=()=>{phone=false;size()};
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(Number(b.dataset.page)));
+function peek(on){
+ document.body.classList.toggle('peeking',on);
+ $('peek').textContent=on?'写信':'预览';$('peek').setAttribute('aria-pressed',on);size()
+}
+$('peek').onclick=()=>peek(!document.body.classList.contains('peeking'));
+$('jump').onclick=()=>peek(false);
+const notice=$('privacy').textContent;
+function privacy(){
+ const pw=val('password');
+ $('confirmRow').hidden=!pw;if(!pw)$('confirm').value='';
+ $('privacy').classList.toggle('protected',!!pw);
+ $('privacy').textContent=pw?'口令至少 12 个字符，强烈建议使用 16 位以上随机口令。请单独发给她，自己也要保管好，丢失无法找回。预览中直接展示明文。':notice;
+ $('password').setCustomValidity(pw&&Array.from(pw.trim()).length<12?'请设置至少 12 个字符的口令。':'');
+ $('confirm').setCustomValidity(pw!==val('confirm')?'两次口令不一致。':'')
+}
+$('edit').onsubmit=e=>e.preventDefault();
+$('edit').oninput=e=>{
+ const el=e.target,k=el.id;
+ $('outcome').textContent='';
+ if(k==='password'||k==='confirm'){privacy();return}
+ if(el.required)el.setCustomValidity(el.value.trim()?'':'请写一点内容。');
+ if(el.type!=='file')show(Number(k.match(/^(?:title|body|alt)(\d+)$/)?.[1])||(['since','final','from'].includes(k)?nums.length+1:0),350)
+};
+$('download').onclick=async()=>{
+ privacy();
+ if(waiting||!$('edit').reportValidity())return;
+ const pw=val('password'), data=complete(read());
+ lock(1);
+ try{
+  const doc=renderSite(pw?await seal(data,pw):data,0);
+  const blob=new Blob([doc],{type:'text/html;charset=utf-8'});
+  if(blob.size>25*1024*1024)return error('文件超过 25 MiB，请精简内容。');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('outcome').textContent='已请求下载'+(pw?'加密':'未加密')+'版本。请先打开文件试读，再发布。如果文件名带编号，请改回 index.html。'
+ }catch{error('下载失败，请使用新版桌面浏览器并检查加密功能。')}
+ finally{lock(-1)}
+};
+function clean(d,partial=false){
+ function str(x,max,empty=false){
+  if(typeof x!=='string'||x.length>max||(!partial&&!empty&&!x.trim()))throw Error();
+  return x
+ }
+ if(!Array.isArray(d.pages)||!d.pages.length||d.pages.length>20)throw Error();
+ const since=str(d.since,10,true);
+ if(since&&(!/^\d{4}-\d\d-\d\d$/.test(since)||new Date(since).toISOString().slice(0,10)!==since))throw Error();
+ return {stars:Array.isArray(d.stars)?d.stars.slice(0,6).map(x=>str(x,850,true)):sample.stars,dates:Array.isArray(d.dates)?d.dates.map(x=>str(x,16500,true)):sample.dates,to:str(d.to,12),from:str(d.from,12),since,final:str(d.final,60),pages:d.pages.map(p=>{
+  const jpg=str(p.photo,6*1024*1024,true);
+  if(jpg&&!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(jpg))throw Error();
+  return {title:str(p.title,18),body:str(p.body,25*1024*1024),photo:jpg,alt:str(p.alt,120,true)}
+ })}
+}
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file||waiting)return;
+ lock(1);
+ try{
+  if(file.size>25*1024*1024)throw Error();
+  const m=(await file.text()).match(/<script\s+type="application\/json"\s+id="letter-data"\s*>([\s\S]*?)<\/script>/);
+  if(!m)throw Error();
+  const d=JSON.parse(m[1]);
+  if(d.locked===true){
+   if(d.v!==1||typeof d.salt!=='string'||d.salt.length!==24||typeof d.iv!=='string'||d.iv.length!==16||typeof d.payload!=='string')throw Error();
+   old={locked:true,v:1,salt:d.salt,iv:d.iv,payload:d.payload}
+  }else old=clean(d);
+  $('importRow').hidden=!old.locked;
+  $('importError').hidden=true;$('openDlg').showModal();
+  if(old.locked)$('importPass').focus()
+ }catch{error('请选择由本编辑器生成的 index.html 文件。')}
+ finally{lock(-1)}
+};
+$('cancel').onclick=()=>$('openDlg').close();
+$('openDlg').onclose=()=>{old=null;$('importPass').value=''};
+$('importPass').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('importNow').click()};
+$('importNow').onclick=async()=>{
+ const source=old,pw=source.locked?val('importPass'):'';
+ $('importNow').disabled=true;
+ try{
+  const data=source.locked?clean(await unseal(source,pw),source.partial===true):source;
+  if(source!==old||!$('openDlg').open)return;
+  fill(data);$('password').value=$('confirm').value=pw;privacy();
+  $('intro').textContent='已打开旧信。修改后请重新下载，关闭页面不会自动保存。';
+  $('openDlg').close();peek(false);window.scrollTo(0,0)
+ }catch{$('importError').textContent='无法打开这封信，请检查口令、文件和浏览器是否支持解密。';$('importError').hidden=false}
+ finally{$('importNow').disabled=false}
+};
+const today=new Date();
+$('since').max=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const online=location.pathname==='/admin'&&location.protocol.startsWith('http');
+const emptyPage=()=>({title:'',body:'',photo:'',alt:''});
+for(let i=0;i<6;i++){
+ const label=document.createElement('label');label.textContent='第 '+(i+1)+' 颗星 · 标题｜悄悄话';
+ const box=document.createElement('textarea');box.id='star'+i;box.maxLength=780;box.rows=3;box.placeholder=sample.stars[i];label.append(box);$('secrets').append(label)
+}
+$('dates').placeholder=sample.dates.slice(0,2).join('\n');
+$('final').placeholder='例：下一次你说“快看”，我想站在你身边。';
+$('to').placeholder='她的小名';$('from').placeholder='你的昵称';
+function complete(d){
+ const line=(s,t)=>s.includes('｜')&&s.split('｜')[0].trim()&&s.slice(s.indexOf('｜')+1).trim()?s:t+'｜'+s.replaceAll('｜',' ');
+ return {...d,stars:d.stars.map((s,i)=>s?line(s,'给你的悄悄话'):sample.stars[i]),dates:d.dates.length?d.dates.map(s=>line(s,'我们的约会')):sample.dates}
+}
+function reset(data){
+ fill(data);$('password').value=$('confirm').value='';privacy();$('intro').textContent='编辑中。未保存的修改会在关闭页面后丢失。'
+}
+function move(n,delta){
+ if(waiting)return;
+ const d=read(),p=d.pages;
+ if(!delta){
+ if(p.length===1)return error('至少留一页信纸。');
+ if(!confirm('删除这一页及照片？'))return;p.splice(n-1,1)
+ }else{
+ if(n+delta<1||n+delta>p.length)return error('已经在最边上了。');
+ [p[n-1],p[n-1+delta]]=[p[n-1+delta],p[n-1]]
+ }
+ fill(d);const t=Math.min(n+delta,p.length);show(t);$('title'+t).focus()
+}
+$('blank').onclick=()=>{if(!waiting&&confirm('清空当前表单开始新信？已保存的版本不变。'))reset({to:'',from:'',since:'',final:'',pages:[emptyPage(),emptyPage(),emptyPage()]})};
+$('example').onclick=()=>{if(!waiting&&confirm('示范信会替换当前表单。已保存的版本不变，继续吗？'))reset(sample)};
+$('add').onclick=()=>{
+ if(waiting)return;
+ const n=nums.length+1;if(n>20)return error('最多 20 页。');
+ makePage(n);photo(n,'');show(n);$('title'+n).focus()
+};
+$('previous').onclick=()=>show(Math.max(current-1,0));
+$('where').onclick=()=>show(1);
+$('following').onclick=()=>show(Math.min(nums.length+1,current+1));
+$('ending').onclick=()=>show(nums.length+1);
+fill(sample);privacy();
+if(online){
+ $('cloud').hidden=$('publish').hidden=$('online').hidden=false;$('offline').hidden=true;
+ const status=s=>{$('state').textContent=s;$('outcome').textContent=s};
+ async function remote(key,publish=false,load=false){
+ if(waiting)return;privacy();
+ if(!load){
+ if(publish&&!$('edit').reportValidity())return;
+ if(!$('password').reportValidity()||!$('confirm').reportValidity())return;
+ if(publish&&!confirm('用当前信件替换前台？'+(val('password')?'这次会加密。':'未加密，所有能访问网站的人都能阅读。')))return;
+ if(!publish&&!confirm('保存本次内容，替换云端草稿？'))return
+ }else if(!confirm('读取后将替换当前表单。未保存的改动会丢失，继续吗？'))return;
+ lock(1);status('正在处理…');
+ try{
+ let options={cache:'no-store'};
+ if(!load){
+ const pw=val('password'),d=publish?complete(read()):read();
+ const content=pw?await seal(d,pw):d;
+ options={method:'PUT',headers:{'Content-Type':'application/json','X-Post-Office':'write'},body:JSON.stringify(content)}
+ }
+ const r=await fetch('/manage/'+key,options);
+ if(!r.ok)throw Error(r.status===404?'还没有云端草稿。':r.status===413?'内容过大，请减少照片。':'操作失败，请检查登录状态或网络。');
+ if(load){
+ const d=await r.json();
+ if(d.locked){
+ old={...d,partial:key==="draft"};$('importRow').hidden=false;$('importError').hidden=true;$('openDlg').showModal();$('importPass').focus();status('请使用这封信的开信口令。');return
+ }
+ reset(d);status('已载入'+(key==='draft'?'草稿':'前台信件')+'。')
+ }else status(publish?'已更新前台。刷新原网址即可试读。':'草稿已保存。下次点“读草稿”继续写。')
+ }catch(e){error(e.message);status(e.message)}
+ finally{lock(-1)}
+ }
+ $('getDraft').onclick=()=>remote('draft',false,true);
+ $('getLive').onclick=()=>remote('live',false,true);
+ $('saveDraft').onclick=()=>remote('draft');
+ $('publish').onclick=()=>remote('live',true);
+ status('当前展示示例。可读取已保存的版本或新写一封空白信。')
+}
+
+})();
+</script>
+</body>
+</html>
