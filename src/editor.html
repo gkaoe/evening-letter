@@ -108,7 +108,7 @@ dialog .row{justify-content:end;margin-top:20px}
   <div id="githubPublishPanel" hidden>
    <label>GitHub 发布凭据<input id="githubToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴这个仓库的 GitHub 令牌"></label>
    <p class="sub">首次 <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">在 GitHub 创建细粒度令牌</a>。仅选择 <b>gkaoe/evening-letter</b>，把 <b>Contents</b> 设为 <b>Read and write</b>。令牌只用于当前页面，刷新后需要重新输入。</p>
-   <div class="btns"><button type="button" class="primary" id="githubPublish">发布到 GitHub 前台</button><button type="button" id="clearGitHubToken">清除令牌</button></div>
+   <div class="btns"><button type="button" class="primary" id="githubPublish">发布到 GitHub 前台</button><button type="button" id="checkGitHubToken">验证令牌</button><button type="button" id="clearGitHubToken">清除令牌</button></div>
    <p role="status" id="githubStatus"></p>
    <div class="btns" id="githubResult" hidden><a target="_blank" rel="noopener" href="/evening-letter/">打开收信页</a><a target="_blank" rel="noopener" id="githubCommit" href="https://github.com/gkaoe/evening-letter/actions">查看提交</a><a target="_blank" rel="noopener" href="https://github.com/gkaoe/evening-letter/actions">查看部署</a></div>
   </div>
@@ -352,45 +352,81 @@ if(githubEditor){
  const repository='gkaoe/evening-letter';
  const endpoint='https://api.github.com/repos/'+repository+'/contents/docs/index.html';
  const publishButton=$('githubPublish');
+ const checkButton=$('checkGitHubToken');
  const status=s=>$('githubStatus').textContent=s;
- $('clearGitHubToken').onclick=()=>{$('githubToken').value='';$('githubToken').focus()};
+ function githubHeaders(){
+  const token=val('githubToken').trim().replace(/^Bearer\s+/i,'');
+  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(token)){
+   $('githubToken').focus();
+   throw Error('请粘贴 GitHub 生成的完整个人访问令牌。开信口令和令牌名称不能在这里使用。');
+  }
+  return {Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+ }
+ async function githubRequest(url,options={}){
+  const result=await fetch(url,{cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',...options});
+  if(result.status===401)throw Error('GitHub 未接受这个令牌（HTTP 401）。请核对是否复制完整、是否已过期或撤销，再点“验证令牌”。');
+  return result;
+ }
+ async function githubAccount(headers){
+  const result=await githubRequest('https://api.github.com/user',{headers});
+  if(!result.ok)throw Error('GitHub 无法验证身份（HTTP '+result.status+'）。请检查令牌状态或稍后重试。');
+  const account=await result.json();
+  if(account.login!=='gkaoe')throw Error('这个令牌属于 '+account.login+'。请使用 gkaoe 账号的令牌。');
+  return account.login;
+ }
+ function githubBusy(on){
+  publishButton.disabled=checkButton.disabled=$('clearGitHubToken').disabled=on;
+ }
+ function githubError(e){
+  status(e instanceof TypeError?'连不上 GitHub API。可先下载 index.html 作为备份，稍后再操作。':e.message);
+ }
+ $('clearGitHubToken').onclick=()=>{$('githubToken').value='';status('令牌已清除。');$('githubToken').focus()};
+ checkButton.onclick=async()=>{
+  status('正在验证 GitHub 身份…');
+  githubBusy(true);
+  try{
+   const login=await githubAccount(githubHeaders());
+   status('身份验证通过，账号为 '+login+'。发布时 GitHub 会另外检查仓库写入权限。');
+  }catch(e){githubError(e)}
+  finally{githubBusy(false)}
+ };
  publishButton.onclick=async()=>{
   if(waiting)return;
   privacy();
   if(!$('edit').reportValidity())return;
-  const token=val('githubToken').trim();
-  if(!token){status('请先填写这个仓库的 GitHub 发布凭据。');$('githubToken').focus();return}
+  let headers;
+  try{headers=githubHeaders()}catch(e){githubError(e);return}
   const pass=val('password');
   if(!confirm('用当前信件更新 GitHub 收信页？'+(pass?'会发布加密后的信件。':'这封信没有口令，任何人都可以查看内容。')))return;
   const data=complete(read());
-  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github.object+json'};
   lock(1);
-  publishButton.disabled=$('clearGitHubToken').disabled=true;
+  githubBusy(true);
   $('githubResult').hidden=true;
   status('正在准备并上传信件…');
   try{
+   await githubAccount(headers);
    const encoded=new TextEncoder().encode(renderSite(pass?await seal(data,pass):data,0));
    if(encoded.byteLength>25*1024*1024)throw Error('文件超过 25 MiB，请减少照片再试。');
-   const previous=await fetch(endpoint+'?ref=main',{headers,cache:'no-store',referrerPolicy:'no-referrer'});
+   const previous=await githubRequest(endpoint+'?ref=main',{headers:{...headers,Accept:'application/vnd.github.object+json'}});
    if(!previous.ok)throw Error('无法读取当前发布文件。请检查令牌是否有效，且对这个仓库有 Contents 读写权限。');
    const {sha}=await previous.json();
    if(!/^[a-f0-9]{40}$/.test(sha))throw Error('未取得当前发布文件版本，请稍后再试。');
-   const response=await fetch(endpoint,{
-    method:'PUT',referrerPolicy:'no-referrer',
-    headers:{...headers,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+   const response=await githubRequest(endpoint,{
+    method:'PUT',
+    headers:{...headers,'Content-Type':'application/json'},
     body:JSON.stringify({message:'Update Evening Letter',branch:'main',sha,content:binary64(encoded)})
    });
    if(response.status===409)throw Error('仓库文件在发布时被其他操作更新了，请核对后再试。');
+   if([403,404].includes(response.status))throw Error('已通过身份验证，但 GitHub 未允许写入（HTTP '+response.status+'）。请确认令牌仅选中 gkaoe/evening-letter，且 Contents 为 Read and write。');
    if(!response.ok)throw Error('GitHub 拒绝发布（HTTP '+response.status+'）。请检查写入权限和分支规则。');
    const result=await response.json();
    $('githubCommit').href='https://github.com/'+repository+'/commit/'+encodeURIComponent(result.commit.sha);
    $('githubResult').hidden=false;
    status('信件已提交到 GitHub。等 Pages 部署成功后，原收信网址会显示新版。');
-  }catch(e){
-   status(e instanceof TypeError?'连不上 GitHub API。可下载 index.html 作为备份，稍后再发布。':e.message)
-  }finally{
+  }catch(e){githubError(e)}
+  finally{
    lock(-1);
-   publishButton.disabled=$('clearGitHubToken').disabled=false;
+   githubBusy(false);
   }
  };
 }
