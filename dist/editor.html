@@ -88,6 +88,19 @@ dialog .row{justify-content:end;margin-top:20px}
 <form id="edit" autocomplete="off">
  <h1>今天，想写给她的话</h1>
  <p class="sub" id="intro">下面是样文。换成你们真实的小事，写完记得下载。内容在预览时留在本机，关闭页面不会自动保存。</p>
+ <section id="drafts">
+  <h2>保存和恢复草稿</h2>
+  <p class="sub">三种方式都可保存没写完的信，包括文案、照片和约会签。草稿里没有开信口令或 GitHub 令牌。</p>
+  <h3>本机草稿</h3><p class="sub">下次用这个浏览器打开，可直接恢复最近一次保存。清除浏览器数据会移除本机草稿。</p>
+  <div class="btns"><button type="button" id="saveLocalDraft">保存到本机</button><button type="button" id="loadLocalDraft">恢复本机草稿</button></div>
+  <h3>备份文件</h3><p class="sub">下载 JSON 后可带到另一台设备或另一个平台。文件含原始内容，请妥善保存。</p>
+  <div class="btns"><button type="button" id="exportDraft">下载草稿备份</button><button type="button" id="chooseDraft">导入草稿备份</button><input id="draftFile" type="file" accept=".json,application/json" hidden></div>
+  <div id="githubDraftPanel" hidden>
+   <h3>GitHub 私有备份</h3><p class="sub">在已登录的设备之间恢复。先在<a href="#githubPublishPanel">发布区</a>填写或解锁令牌，令牌需对 evening-letter-backups 有 Contents 读写权限。</p>
+   <div class="btns"><button type="button" id="saveGitHubDraft">保存到私有仓库</button><button type="button" id="loadGitHubDraft">恢复私有备份</button><button type="button" id="loadPublished">读取 GitHub 已发布的信</button><button type="button" id="loadOriginalLetter">找回原站的已发布信件</button></div>
+  </div>
+  <p class="sub" id="draftStatus" role="status"></p>
+ </section>
  <div class="btns"><button type="button" id="blank">新写一封空白信</button><button type="button" id="example">查看示范信</button></div>
  <section id="cloud" hidden><h2>我的云端信箱</h2><p>草稿仅自己可读。发布会替换原网址的信，站点访问范围保持不变。保存和发布分别操作，口令设置在下方。</p><div class="btns"><button type="button" id="getDraft">读草稿</button><button type="button" id="getLive">读已发布</button><button type="button" id="saveDraft">保存草稿</button></div><p id="state" role="status"></p></section><section>
   <h2>收信人与落款</h2>
@@ -107,7 +120,10 @@ dialog .row{justify-content:end;margin-top:20px}
   <p class="notice" id="privacy">未加密。发布后，任何人都能查看文字和照片。请先确认她也愿意公开这些内容。</p>
   <div id="githubPublishPanel" hidden>
    <label>GitHub 发布凭据<input id="githubToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴这个仓库的 GitHub 令牌"></label>
-   <p class="sub">首次 <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">在 GitHub 创建细粒度令牌</a>。仅选择 <b>gkaoe/evening-letter</b>，把 <b>Contents</b> 设为 <b>Read and write</b>。令牌只用于当前页面，刷新后需要重新输入。</p>
+   <p class="sub"><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">在 GitHub 创建细粒度令牌</a>。选择 <b>evening-letter</b> 和 <b>evening-letter-backups</b>，把 <b>Contents</b> 设为 <b>Read and write</b>。</p>
+   <label>令牌保险箱密码<input id="tokenVaultPassword" type="password" autocomplete="off" placeholder="使用独立密码，至少 12 位"></label>
+   <div class="btns"><button type="button" id="saveTokenVault">加密记住令牌</button><button type="button" id="openTokenVault">解锁已存令牌</button><button type="button" id="forgetTokenVault">删除已存令牌</button></div>
+   <p class="sub" id="tokenVaultStatus" role="status">加密副本只保存在当前浏览器。每次打开后可输入保险箱密码解锁。</p>
    <div class="btns"><button type="button" class="primary" id="githubPublish">发布到 GitHub 前台</button><button type="button" id="checkGitHubToken">验证令牌</button><button type="button" id="clearGitHubToken">清除令牌</button></div>
    <p role="status" id="githubStatus"></p>
    <div class="btns" id="githubResult" hidden><a target="_blank" rel="noopener" href="/evening-letter/">打开收信页</a><a target="_blank" rel="noopener" id="githubCommit" href="https://github.com/gkaoe/evening-letter/actions">查看提交</a><a target="_blank" rel="noopener" href="https://github.com/gkaoe/evening-letter/actions">查看部署</a></div>
@@ -377,11 +393,195 @@ $('previous').onclick=()=>show(Math.max(current-1,0));
 $('where').onclick=()=>show(1);
 $('following').onclick=()=>show(Math.min(nums.length+1,current+1));
 $('ending').onclick=()=>show(nums.length+1);
+const draftLimit=24*1024*1024;
+const draftStatus=message=>{$('draftStatus').textContent=message};
+function draftRecord(){
+ return {format:'evening-letter-draft',version:1,savedAt:new Date().toISOString(),letter:read()};
+}
+function parseDraft(record){
+ if(record?.format!=='evening-letter-draft'||record.version!==1)throw Error('请使用晚风邮局下载的草稿备份文件。');
+ return clean(record.letter,true);
+}
+function restoreDraft(record){
+ const data=parseDraft(record);
+ if(!confirm('载入草稿会替换当前表单。继续吗？'))return;
+ reset(data);
+ draftStatus('草稿已载入。发布前可重新设置开信口令。');
+}
+function signedBackup(record){
+ const body=new TextEncoder().encode(JSON.stringify(record));
+ if(body.byteLength>draftLimit)throw Error('备份超过 24 MiB，请减少照片。');
+ return body;
+}
+async function localDraft(record){
+ const db=await new Promise((resolve,reject)=>{
+  const request=indexedDB.open('evening-letter-editor',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('drafts');
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(Error('浏览器无法打开本机草稿。'));
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const transaction=db.transaction('drafts',record?'readwrite':'readonly');
+   const store=transaction.objectStore('drafts');
+   const request=record?store.put(record,'latest'):store.get('latest');
+   transaction.oncomplete=()=>resolve(request.result);
+   transaction.onabort=transaction.onerror=()=>reject(Error('浏览器没有完成读写，请用文件备份。'));
+  });
+ }finally{db.close()}
+}
+function draftAction(action){
+ return async()=>{
+  if(waiting){draftStatus('请等待当前操作完成。');return}
+  lock(1);
+  try{await action()}
+  catch(e){draftStatus(e.message||'草稿操作失败。')}
+  finally{lock(-1)}
+ };
+}
+$('saveLocalDraft').onclick=draftAction(async()=>{
+ await localDraft(draftRecord());
+ draftStatus('已保存到此浏览器。');
+});
+$('loadLocalDraft').onclick=draftAction(async()=>{
+ const saved=await localDraft();
+ if(!saved)throw Error('这个浏览器里还没有保存的草稿。');
+ restoreDraft(saved);
+});
+$('exportDraft').onclick=draftAction(()=>{
+ const bytes=signedBackup(draftRecord());
+ const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='晚风邮局草稿-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ draftStatus('已请求下载草稿备份。请确认文件已保存。');
+});
+$('chooseDraft').onclick=()=>$('draftFile').click();
+$('draftFile').onchange=async event=>{
+ const file=event.target.files[0];
+ event.target.value='';
+ if(!file)return;
+ await draftAction(async()=>{
+  if(file.size>draftLimit)throw Error('备份超过 24 MiB。');
+  restoreDraft(JSON.parse(await file.text()));
+ })();
+};
+function openPublishedDraft(html){
+ const match=html.match(/<script\s+type="application\/json"\s+id="letter-data"\s*>([\s\S]*?)<\/script>/);
+ if(!match)throw Error('线上页面没有可读取的信件数据。');
+ importPublishedData(JSON.parse(match[1]));
+}
+function importPublishedData(data){
+ old=data.locked===true?data:clean(data);
+ $('importRow').hidden=!old.locked;
+ $('importError').hidden=true;
+ $('openDlg').showModal();
+ if(old.locked)$('importPass').focus();
+}
+function bindGitHubStorage({githubHeaders,githubRequest,githubAccount,githubBusy}){
+ const repository='https://api.github.com/repos/gkaoe/evening-letter-backups';
+ const endpoint=repository+'/contents/latest-draft.json';
+ const vaultKey='evening-letter-token-vault-v1';
+ const vaultStatus=message=>{$('tokenVaultStatus').textContent=message};
+ async function privateDraftRepository(headers){
+  const result=await githubRequest(repository,{headers});
+  if(!result.ok)throw Error('无法打开私有备份仓库。请在令牌配置中选中 evening-letter-backups，授予 Contents 读写权限。');
+  const repo=await result.json();
+  if(repo.private!==true)throw Error('备份仓库必须保持私有。请先检查 GitHub 上的可见性。');
+  return repo.default_branch;
+ }
+ function githubDraft(action){
+  return draftAction(async()=>{
+   githubBusy(true);
+   try{
+    const headers=githubHeaders();
+    const branch=await privateDraftRepository(headers);
+    await action(headers,branch);
+   }finally{githubBusy(false)}
+  });
+ }
+ $('saveGitHubDraft').onclick=githubDraft(async(headers,branch)=>{
+  const record=draftRecord();
+  const content=binary64(signedBackup(record));
+  if(!confirm('保存本次草稿到 GitHub 私有仓库？'))return;
+  const current=await githubRequest(endpoint+'?ref='+encodeURIComponent(branch),{headers:{...headers,Accept:'application/vnd.github.object+json'}});
+  let sha;
+  if(current.ok){
+   sha=(await current.json()).sha;
+   if(!/^[a-f0-9]{40}$/.test(sha))throw Error('没有取得云端草稿的当前版本，请重试。');
+  }else if(current.status!==404)throw Error('无法读取云端草稿版本（HTTP '+current.status+'）。');
+  const saved=await githubRequest(endpoint,{
+   method:'PUT',headers:{...headers,'Content-Type':'application/json'},
+   body:JSON.stringify({message:'Save private Evening Letter draft',branch,content,sha})
+  });
+  if(saved.status===409)throw Error('另一台设备改了草稿，请先读取那一版。');
+  if(!saved.ok)throw Error('云端保存失败（HTTP '+saved.status+'）。请确认私有仓库的 Contents 权限允许写入。');
+  draftStatus('已保存到 GitHub 私有仓库。可以换设备恢复。');
+ });
+ $('loadGitHubDraft').onclick=githubDraft(async(headers,branch)=>{
+  const result=await githubRequest(endpoint+'?ref='+encodeURIComponent(branch),{headers:{...headers,Accept:'application/vnd.github.raw+json'}});
+  if(result.status===404)throw Error('私有仓库还没有草稿，或令牌无法读取该文件。');
+  if(!result.ok)throw Error('读取云端草稿失败（HTTP '+result.status+'）。');
+  restoreDraft(await result.json());
+ });
+ $('loadPublished').onclick=draftAction(async()=>{
+  const result=await fetch('/evening-letter/',{cache:'no-store'});
+  if(!result.ok)throw Error('无法读取 GitHub 已发布的信。');
+  openPublishedDraft(await result.text());
+  draftStatus('请确认载入已发布版本。加密信件需要开信口令。');
+ });
+ $('loadOriginalLetter').onclick=githubDraft(async(headers,branch)=>{
+  const url=repository+'/contents/original-site-letter.json?ref='+encodeURIComponent(branch);
+  const result=await githubRequest(url,{headers:{...headers,Accept:'application/vnd.github.raw+json'}});
+  if(!result.ok)throw Error('私有仓库里没有可读取的原站信件，或令牌没有读取权限。');
+  importPublishedData(await result.json());
+  draftStatus('请用原站的开信口令恢复。当前表单会在确认后替换。');
+ });
+ function vaultAction(action){
+  return async()=>{
+   githubBusy(true);
+   try{await action()}
+   catch(e){vaultStatus(e.message||'令牌保险箱操作失败。')}
+   finally{githubBusy(false)}
+  };
+ }
+ $('saveTokenVault').onclick=vaultAction(async()=>{
+  const password=val('tokenVaultPassword');
+  if(password.length<12||!password.trim())throw Error('请设置至少 12 位的独立保险箱密码。');
+  const headers=githubHeaders();
+  await githubAccount(headers);
+  if(localStorage.getItem(vaultKey)&&!confirm('替换这个浏览器中已保存的令牌？'))return;
+  const vault=await seal({token:headers.Authorization.slice(7)},password);
+  localStorage.setItem(vaultKey,JSON.stringify(vault));
+  $('tokenVaultPassword').value='';
+  vaultStatus('令牌已加密保存在此浏览器。');
+ });
+ $('openTokenVault').onclick=vaultAction(async()=>{
+  const raw=localStorage.getItem(vaultKey);
+  if(!raw)throw Error('此浏览器没有已保存的令牌。');
+  let saved;
+  try{saved=await unseal(JSON.parse(raw),val('tokenVaultPassword'))}
+  catch{throw Error('无法解锁令牌，请核对保险箱密码。');}
+  $('githubToken').value=saved.token;
+  $('tokenVaultPassword').value='';
+  vaultStatus('令牌已解锁，可验证、备份和发布。');
+ });
+ $('forgetTokenVault').onclick=()=>{
+  localStorage.removeItem(vaultKey);
+  $('githubToken').value=$('tokenVaultPassword').value='';
+  vaultStatus('已删除此浏览器保存的令牌。');
+ };
+}
+
+
 fill(sample);privacy();
 if(githubEditor){
  $('intro').textContent='写信、预览，再发布到朋友正在使用的 GitHub Pages 网址。';
  $('offline').textContent='点“发布到 GitHub 前台”更新收信页。也可以下载一份备份。';
  $('githubPublishPanel').hidden=false;
+ $('githubDraftPanel').hidden=false;
  const repository='gkaoe/evening-letter';
  const endpoint='https://api.github.com/repos/'+repository+'/contents/docs/index.html';
  const publishButton=$('githubPublish');
@@ -408,7 +608,7 @@ if(githubEditor){
   return account.login;
  }
  function githubBusy(on){
-  publishButton.disabled=checkButton.disabled=$('clearGitHubToken').disabled=on;
+  for(const id of ['githubPublish','checkGitHubToken','clearGitHubToken','saveGitHubDraft','loadGitHubDraft','loadOriginalLetter','saveTokenVault','openTokenVault','forgetTokenVault'])$(id).disabled=on;
  }
  function githubError(e){
   status(e instanceof TypeError?'连不上 GitHub API。可先下载 index.html 作为备份，稍后再操作。':e.message);
@@ -450,7 +650,7 @@ if(githubEditor){
     body:JSON.stringify({message:'Update Evening Letter',branch:'main',sha,content:binary64(encoded)})
    });
    if(response.status===409)throw Error('仓库文件在发布时被其他操作更新了，请核对后再试。');
-   if([403,404].includes(response.status))throw Error('已通过身份验证，但 GitHub 未允许写入（HTTP '+response.status+'）。请确认令牌仅选中 gkaoe/evening-letter，且 Contents 为 Read and write。');
+   if([403,404].includes(response.status))throw Error('已通过身份验证，但 GitHub 未允许写入（HTTP '+response.status+'）。请确认令牌已选中 gkaoe/evening-letter，且其 Contents 为 Read and write。');
    if(!response.ok)throw Error('GitHub 拒绝发布（HTTP '+response.status+'）。请检查写入权限和分支规则。');
    const result=await response.json();
    $('githubCommit').href='https://github.com/'+repository+'/commit/'+encodeURIComponent(result.commit.sha);
@@ -462,6 +662,7 @@ if(githubEditor){
    githubBusy(false);
   }
  };
+ bindGitHubStorage({githubHeaders, githubRequest, githubAccount, githubBusy});
 }
 if(online){
  $('cloud').hidden=$('publish').hidden=$('online').hidden=false;$('offline').hidden=true;

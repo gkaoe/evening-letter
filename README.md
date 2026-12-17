@@ -8,12 +8,17 @@
 
 ## GitHub Pages
 
-只上传你准备公开的 index.html 到发布分支根目录。可以使用 dist/index.html 作为示例，也可以使用编辑器导出的文件。GitHub Pages 提供静态托管。编辑器在本地使用，在线后台需要另行部署。
+当前站点从 `main` 的 `/docs` 发布。`docs/index.html` 是收信页，`docs/write/index.html` 是 [在线写信室](https://gkaoe.github.io/evening-letter/write/)。写信室用 GitHub API 提交公开信件和读写私有草稿。
+
+草稿可保存到本机浏览器、导出为 JSON 文件，或存到私有仓库 `gkaoe/evening-letter-backups`。也能从已发布的 GitHub 页面读取内容。旧站加密快照保存在私有仓库，需要原口令才能恢复。
+
+给两个仓库授予 `Contents: Read and write`，可使用同一个细粒度 GitHub 令牌发布和保存私有草稿。页面提供本机令牌保险箱，使用独立密码加密保存。
 
 ## 修改源码
 
 - src/site.html、src/site.css、src/site.js 分别负责前台结构、样式和互动。
 - src/editor.html 是写信编辑器。
+- src/draft-storage.js 处理草稿备份、恢复和本机令牌保险箱。
 - src/sample.json 包含示例信、六颗星的悄悄话和约会签。
 - src/crypto.js 是口令加密功能。
 - assets/ 包含横屏和竖屏插画。

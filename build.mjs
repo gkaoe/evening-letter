@@ -28,7 +28,9 @@ const definitions = [
   'const encodeForScript = ' + encodeForScript.toString() + ';',
   renderSite.toString(),
 ].join('\n');
-const editor = read('src/editor.html').replace('/*BUILDER*/', () => cryptoSource + '\n' + definitions);
+const editor = read('src/editor.html')
+  .replace('/*BUILDER*/', () => cryptoSource + '\n' + definitions)
+  .replace('/*DRAFT STORAGE*/', () => read('src/draft-storage.js'));
 mkdirSync(file('dist'), { recursive: true });
 write('dist/index.html', renderSite(sample));
 write('dist/editor.html', editor);
